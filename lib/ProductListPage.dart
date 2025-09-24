@@ -1,4 +1,4 @@
-// Page de liste des produits - Format Mobile 2 colonnes avec CRUD dynamique
+// Page de liste des produits - Format Desktop avec Sidebar moderne
 import 'package:flutter/material.dart';
 import 'package:gestion_produit/LoginPage.dart';
 import 'package:gestion_produit/models/Product.dart';
@@ -12,6 +12,7 @@ class ProductListPage extends StatefulWidget {
 }
 
 class _ProductListPageState extends State<ProductListPage> {
+  // VOTRE LOGIQUE EXISTANTE INCHANGÉE
   List<Product> products = [];
   List<Product> filteredProducts = [];
   bool isLoading = true;
@@ -24,7 +25,7 @@ class _ProductListPageState extends State<ProductListPage> {
     _loadProducts();
   }
 
-  // Charger tous les produits
+  // TOUTES VOS MÉTHODES EXISTANTES INCHANGÉES
   Future<void> _loadProducts() async {
     setState(() => isLoading = true);
     try {
@@ -41,7 +42,6 @@ class _ProductListPageState extends State<ProductListPage> {
     }
   }
 
-  // Rechercher des produits
   void _searchProducts(String query) {
     setState(() {
       searchQuery = query;
@@ -57,7 +57,6 @@ class _ProductListPageState extends State<ProductListPage> {
     });
   }
 
-  // Dialog pour ajouter un nouveau produit
   void _showAddProductDialog() {
     final _nameController = TextEditingController();
     final _descriptionController = TextEditingController();
@@ -168,7 +167,6 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  // Dialog pour modifier un produit
   void _showEditDialog(Product product) {
     final _nameController = TextEditingController(text: product.name);
     final _descriptionController = TextEditingController(text: product.description);
@@ -279,7 +277,6 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  // Créer un nouveau produit
   Future<void> _createProduct(String nom, String description, String prix, 
       String categorie, String stock, File? image) async {
     _showLoadingDialog();
@@ -306,7 +303,6 @@ class _ProductListPageState extends State<ProductListPage> {
     }
   }
 
-  // Modifier un produit
   Future<void> _updateProduct(String id, String nom, String description, 
       String prix, String categorie, String stock, File? image) async {
     _showLoadingDialog();
@@ -334,7 +330,6 @@ class _ProductListPageState extends State<ProductListPage> {
     }
   }
 
-  // Supprimer un produit
   void _deleteProduct(Product product) {
     showDialog(
       context: context,
@@ -373,7 +368,6 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  // Effectuer la suppression
   Future<void> _performDelete(String id) async {
     _showLoadingDialog();
     try {
@@ -392,7 +386,6 @@ class _ProductListPageState extends State<ProductListPage> {
     }
   }
 
-  // Widget TextField réutilisable
   Widget _buildTextField(TextEditingController controller, String label, 
       IconData icon, [TextInputType? keyboardType]) {
     return TextField(
@@ -408,7 +401,6 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  // Widget pour créer une carte de produit
   Widget _buildProductCard(Product product, int index) {
     return Container(
       decoration: BoxDecoration(
@@ -577,7 +569,7 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  // Dialogs utilitaires
+  // VOS MÉTHODES UTILITAIRES INCHANGÉES
   void _showLoadingDialog() {
     showDialog(
       context: context,
@@ -616,152 +608,6 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: Text(
-          'Gestion Produits',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Colors.blue[600],
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.refresh, color: Colors.white),
-            onPressed: _loadProducts,
-          ),
-          IconButton(
-            icon: Icon(Icons.logout, color: Colors.white),
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => LoginPage()),
-              );
-            },
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // En-tête avec compteur et barre de recherche
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.blue[600],
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(25),
-                bottomRight: Radius.circular(25),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mes Produits',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  '${filteredProducts.length} produits disponibles',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 16,
-                  ),
-                ),
-                SizedBox(height: 15),
-                // Barre de recherche
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: _searchProducts,
-                    decoration: InputDecoration(
-                      hintText: 'Rechercher un produit...',
-                      prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
-                      suffixIcon: searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: Icon(Icons.clear),
-                              onPressed: () {
-                                _searchController.clear();
-                                _searchProducts('');
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Contenu principal
-          Expanded(
-            child: isLoading
-                ? Center(child: CircularProgressIndicator())
-                : filteredProducts.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.inbox, size: 80, color: Colors.grey[400]),
-                            SizedBox(height: 20),
-                            Text(
-                              searchQuery.isNotEmpty
-                                  ? 'Aucun produit trouvé pour "$searchQuery"'
-                                  : 'Aucun produit disponible',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : Padding(
-                        padding: EdgeInsets.all(16),
-                        child: GridView.builder(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.8,
-                          ),
-                          itemCount: filteredProducts.length,
-                          itemBuilder: (context, index) {
-                            return _buildProductCard(filteredProducts[index], index);
-                          },
-                        ),
-                      ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddProductDialog,
-        backgroundColor: Colors.blue[600],
-        icon: Icon(Icons.add, color: Colors.white),
-        label: Text(
-          'Ajouter',
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-    );
-  }
-
   Color _getProductColor(int index) {
     final colors = [
       Colors.grey[600]!,
@@ -790,5 +636,547 @@ class _ProductListPageState extends State<ProductListPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // NOUVELLE STRUCTURE AVEC SIDEBAR
+  @override
+  Widget build(BuildContext context) {
+    final Size size = MediaQuery.of(context).size;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Row(
+        children: [
+          // ---- SIDEBAR MODERNE ----
+          ModernSidebar(),
+
+          // ---- VOTRE CONTENU EXISTANT ----
+          Expanded(
+            child: Column(
+              children: [
+                // Header moderne avec profil (remplace votre AppBar)
+                _buildModernHeader(),
+
+                // Votre contenu existant adapté
+                Expanded(
+                  child: Column(
+                    children: [
+                      // Votre header bleu existant
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[600],
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(25),
+                            bottomRight: Radius.circular(25),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Mes Produits',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              '${filteredProducts.length} produits disponibles',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 16,
+                              ),
+                            ),
+                            SizedBox(height: 15),
+                            // Votre barre de recherche existante
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              child: TextField(
+                                controller: _searchController,
+                                onChanged: _searchProducts, // VOTRE LOGIQUE
+                                decoration: InputDecoration(
+                                  hintText: 'Rechercher un produit...',
+                                  prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                                  suffixIcon: searchQuery.isNotEmpty
+                                      ? IconButton(
+                                          icon: Icon(Icons.clear),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            _searchProducts(''); // VOTRE LOGIQUE
+                                          },
+                                        )
+                                      : null,
+                                  border: InputBorder.none,
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Votre contenu principal existant
+                      Expanded(
+                        child: isLoading
+                            ? Center(child: CircularProgressIndicator())
+                            : filteredProducts.isEmpty
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.inbox, size: 80, color: Colors.grey[400]),
+                                        SizedBox(height: 20),
+                                        Text(
+                                          searchQuery.isNotEmpty
+                                              ? 'Aucun produit trouvé pour "$searchQuery"'
+                                              : 'Aucun produit disponible',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: Colors.grey[600],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: GridView.builder(
+                                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: size.width > 1200 ? 4 : 
+                                                       size.width > 900 ? 3 : 2,
+                                        crossAxisSpacing: 12,
+                                        mainAxisSpacing: 12,
+                                        childAspectRatio: 0.8,
+                                      ),
+                                      itemCount: filteredProducts.length,
+                                      itemBuilder: (context, index) {
+                                        return _buildProductCard(filteredProducts[index], index);
+                                      },
+                                    ),
+                                  ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+
+      // Votre bouton flottant existant (même fonctionnalité)
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showAddProductDialog, // VOTRE MÉTHODE INCHANGÉE
+        backgroundColor: const Color(0xFF6366F1),
+        foregroundColor: Colors.white,
+        icon: Icon(Icons.add, color: Colors.white),
+        label: Text(
+          'Ajouter',
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+    );
+  }
+
+  // NOUVEAU: Header moderne simple
+  Widget _buildModernHeader() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 0,
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Gestion Produits',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          Row(
+            children: [
+              IconButton(
+                icon: Icon(Icons.refresh, color: Colors.grey[600]),
+                onPressed: _loadProducts, // VOTRE MÉTHODE
+              ),
+              SizedBox(width: 8),
+              IconButton(
+                icon: Icon(Icons.logout, color: Colors.grey[600]),
+                onPressed: () {
+                  // VOTRE LOGIQUE
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => LoginPage()),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// SIDEBAR MODERNE (identique à ce que vous avez vu)
+class ModernSidebar extends StatefulWidget {
+  const ModernSidebar({super.key});
+
+  @override
+  State<ModernSidebar> createState() => _ModernSidebarState();
+}
+
+class _ModernSidebarState extends State<ModernSidebar> {
+  int selectedIndex = 1; // All Products sélectionné
+  bool isProductExpanded = true;
+  bool isOrdersExpanded = false;
+  bool isCustomersExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Size size = MediaQuery.of(context).size;
+
+    return Container(
+      width: 280,
+      height: size.height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 0,
+            blurRadius: 10,
+            offset: const Offset(2, 0),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header avec logo
+          Container(
+            padding: const EdgeInsets.all(24),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.apps,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  "Substance",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Menu items
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                _buildMenuItem(
+                  icon: Icons.dashboard_outlined,
+                  title: "Overview",
+                  isSelected: selectedIndex == 0,
+                  onTap: () => setState(() => selectedIndex = 0),
+                ),
+                const SizedBox(height: 8),
+                _buildExpandableMenuItem(
+                  icon: Icons.inventory_2_outlined,
+                  title: "Product",
+                  isExpanded: isProductExpanded,
+                  onTap: () => setState(() => isProductExpanded = !isProductExpanded),
+                  children: [
+                    _buildSubMenuItem(
+                      title: "All Products",
+                      isSelected: selectedIndex == 1,
+                      onTap: () => setState(() => selectedIndex = 1),
+                    ),
+                    _buildSubMenuItem(
+                      title: "Categories",
+                      isSelected: selectedIndex == 2,
+                      onTap: () => setState(() => selectedIndex = 2),
+                    ),
+                    _buildSubMenuItem(
+                      title: "Group",
+                      isSelected: selectedIndex == 3,
+                      onTap: () => setState(() => selectedIndex = 3),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _buildExpandableMenuItem(
+                  icon: Icons.shopping_cart_outlined,
+                  title: "Orders",
+                  isExpanded: isOrdersExpanded,
+                  onTap: () => setState(() => isOrdersExpanded = !isOrdersExpanded),
+                  children: [],
+                ),
+                const SizedBox(height: 8),
+                _buildExpandableMenuItem(
+                  icon: Icons.people_outline,
+                  title: "Customers",
+                  isExpanded: isCustomersExpanded,
+                  onTap: () => setState(() => isCustomersExpanded = !isCustomersExpanded),
+                  children: [],
+                ),
+                const SizedBox(height: 8),
+                _buildMenuItem(
+                  icon: Icons.rate_review_outlined,
+                  title: "Manage Reviews",
+                  isSelected: selectedIndex == 8,
+                  onTap: () => setState(() => selectedIndex = 8),
+                ),
+                const SizedBox(height: 8),
+                _buildMenuItem(
+                  icon: Icons.payment_outlined,
+                  title: "Checkout",
+                  isSelected: selectedIndex == 9,
+                  onTap: () => setState(() => selectedIndex = 9),
+                ),
+                const SizedBox(height: 8),
+                _buildMenuItem(
+                  icon: Icons.settings_outlined,
+                  title: "Settings",
+                  isSelected: selectedIndex == 10,
+                  onTap: () => setState(() => selectedIndex = 10),
+                ),
+              ],
+            ),
+          ),
+
+          // Bottom section
+          Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Column(
+                  children: [
+                    _buildBottomMenuItem("Technical help"),
+                    const SizedBox(height: 12),
+                    _buildBottomMenuItem("Contact us"),
+                  ],
+                ),
+
+                const SizedBox(height: 32),
+
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Release your material",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      "potential software",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                Container(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6366F1),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      "Upgrade to Pro",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFF3F4F6) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: isSelected ? const Color(0xFF6366F1) : Colors.grey[600],
+            ),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? const Color(0xFF6366F1) : Colors.grey[800],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpandableMenuItem({
+    required IconData icon,
+    required String title,
+    required bool isExpanded,
+    required VoidCallback onTap,
+    required List<Widget> children,
+  }) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: isExpanded ? const Color(0xFFF3F4F6) : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 20,
+                  color: isExpanded ? const Color(0xFF6366F1) : Colors.grey[600],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: isExpanded ? FontWeight.w600 : FontWeight.w400,
+                      color: isExpanded ? const Color(0xFF6366F1) : Colors.grey[800],
+                    ),
+                  ),
+                ),
+                Icon(
+                  isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
+                  size: 20,
+                  color: Colors.grey[600],
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (isExpanded) ...children,
+      ],
+    );
+  }
+
+  Widget _buildSubMenuItem({
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        margin: const EdgeInsets.only(left: 32, top: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFEEF2FF) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? const Color(0xFF6366F1) : Colors.grey[700],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomMenuItem(String title) {
+    return Row(
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey[700],
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
+    );
   }
 }

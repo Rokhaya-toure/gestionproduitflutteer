@@ -1,9 +1,11 @@
-// lib/services/ProductService.dart - Version avec debug amélioré
+// lib/services/ProductService.dart - Version corrigée pour l'upload d'images
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:gestion_produit/services/LoginService.dart';
 import 'package:gestion_produit/models/Product.dart';
+import 'package:mime/mime.dart';
+import 'package:http_parser/http_parser.dart';
 
 class ProductService {
   static const String baseUrl = 'https://api-exam-flutter-l3.smartek.sn/api';
@@ -25,6 +27,34 @@ class ProductService {
     };
   }
 
+  // Vérifier si le fichier est une image valide
+  static bool _isValidImageFile(File file) {
+    final mimeType = lookupMimeType(file.path);
+    if (mimeType == null) return false;
+    
+    final validTypes = [
+      'image/jpeg',
+      'image/jpg', 
+      'image/png',
+      'image/gif',
+      'image/webp'
+    ];
+    
+    return validTypes.contains(mimeType.toLowerCase());
+  }
+
+  // Obtenir le MediaType pour l'image
+  static MediaType? _getImageMediaType(File file) {
+    final mimeType = lookupMimeType(file.path);
+    if (mimeType == null) return null;
+    
+    final parts = mimeType.split('/');
+    if (parts.length == 2) {
+      return MediaType(parts[0], parts[1]);
+    }
+    return null;
+  }
+
   // Lister tous les produits avec gestion d'erreur améliorée
   static Future<List<Product>> getAllProducts() async {
     try {
@@ -34,16 +64,16 @@ class ProductService {
         headers: headers,
       );
 
-      print('Status Code: ${response.statusCode}'); // Debug
-      print('Response Body: ${response.body}'); // Debug
+      print('Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(response.body);
-        print('Parsed Data: $data'); // Debug
+        print('Parsed Data: $data');
         
         if (data['success'] == true && data['data'] is List) {
           List<dynamic> productsJson = data['data'];
-          print('Products JSON: $productsJson'); // Debug
+          print('Products JSON: $productsJson');
           
           List<Product> products = [];
           for (var json in productsJson) {
@@ -56,7 +86,6 @@ class ProductService {
           }
           return products;
         } else if (data['data'] is List) {
-          // Si success n'est pas défini mais data est une liste
           List<dynamic> productsJson = data['data'];
           List<Product> products = [];
           for (var json in productsJson) {
@@ -80,7 +109,7 @@ class ProductService {
     }
   }
 
-  // Créer un nouveau produit
+  // Créer un nouveau produit avec validation d'image améliorée
   static Future<Map<String, dynamic>> createProduct({
     required String nom,
     required String description,
@@ -90,6 +119,34 @@ class ProductService {
     File? image,
   }) async {
     try {
+      // Validation de l'image avant envoi
+      if (image != null) {
+        if (!await image.exists()) {
+          return {
+            'success': false,
+            'message': 'Le fichier image n\'existe pas',
+          };
+        }
+
+        if (!_isValidImageFile(image)) {
+          return {
+            'success': false,
+            'message': 'Format d\'image non supporté. Utilisez JPEG, PNG, GIF ou WebP',
+          };
+        }
+
+        // Vérifier la taille du fichier (max 5MB)
+        final fileSize = await image.length();
+        if (fileSize > 5 * 1024 * 1024) {
+          return {
+            'success': false,
+            'message': 'L\'image est trop volumineuse (max 5MB)',
+          };
+        }
+
+        print('Image validée: ${image.path}, taille: ${fileSize} bytes');
+      }
+
       final headers = await _getAuthHeadersMultipart();
       
       var request = http.MultipartRequest(
@@ -107,17 +164,32 @@ class ProductService {
       request.fields['categorie'] = categorie;
       request.fields['stock'] = stock;
       
-      // Ajouter l'image si elle existe
+      print('Champs envoyés: ${request.fields}');
+      
+      // Ajouter l'image si elle existe avec le bon nom de champ et MediaType
       if (image != null) {
-        request.files.add(
-          await http.MultipartFile.fromPath('images', image.path),
-        );
+        final mediaType = _getImageMediaType(image);
+        if (mediaType != null) {
+          var multipartFile = await http.MultipartFile.fromPath(
+            'images', // Nom du champ attendu par l'API
+            image.path,
+            contentType: mediaType,
+          );
+          request.files.add(multipartFile);
+          print('Image ajoutée: ${image.path}, type: $mediaType');
+        } else {
+          return {
+            'success': false,
+            'message': 'Impossible de déterminer le type de l\'image',
+          };
+        }
       }
 
+      print('Envoi de la requête...');
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
-      print('Create Response: ${response.statusCode} - ${response.body}'); // Debug
+      print('Create Response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -142,7 +214,7 @@ class ProductService {
     }
   }
 
-  // Modifier un produit
+  // Modifier un produit avec validation d'image améliorée
   static Future<Map<String, dynamic>> updateProduct({
     required String id,
     required String nom,
@@ -153,6 +225,34 @@ class ProductService {
     File? image,
   }) async {
     try {
+      // Validation de l'image avant envoi
+      if (image != null) {
+        if (!await image.exists()) {
+          return {
+            'success': false,
+            'message': 'Le fichier image n\'existe pas',
+          };
+        }
+
+        if (!_isValidImageFile(image)) {
+          return {
+            'success': false,
+            'message': 'Format d\'image non supporté. Utilisez JPEG, PNG, GIF ou WebP',
+          };
+        }
+
+        // Vérifier la taille du fichier (max 5MB)
+        final fileSize = await image.length();
+        if (fileSize > 5 * 1024 * 1024) {
+          return {
+            'success': false,
+            'message': 'L\'image est trop volumineuse (max 5MB)',
+          };
+        }
+
+        print('Image validée: ${image.path}, taille: ${fileSize} bytes');
+      }
+
       final headers = await _getAuthHeadersMultipart();
       
       var request = http.MultipartRequest(
@@ -170,17 +270,29 @@ class ProductService {
       request.fields['categorie'] = categorie;
       request.fields['stock'] = stock;
       
-      // Ajouter l'image si elle existe
+      // Ajouter l'image si elle existe avec le bon MediaType
       if (image != null) {
-        request.files.add(
-          await http.MultipartFile.fromPath('images', image.path),
-        );
+        final mediaType = _getImageMediaType(image);
+        if (mediaType != null) {
+          var multipartFile = await http.MultipartFile.fromPath(
+            'images',
+            image.path,
+            contentType: mediaType,
+          );
+          request.files.add(multipartFile);
+          print('Image ajoutée pour update: ${image.path}, type: $mediaType');
+        } else {
+          return {
+            'success': false,
+            'message': 'Impossible de déterminer le type de l\'image',
+          };
+        }
       }
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
-      print('Update Response: ${response.statusCode} - ${response.body}'); // Debug
+      print('Update Response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -214,7 +326,7 @@ class ProductService {
         headers: headers,
       );
 
-      print('Delete Response: ${response.statusCode} - ${response.body}'); // Debug
+      print('Delete Response: ${response.statusCode} - ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         return {

@@ -9,16 +9,18 @@ class LoginService {
   // Modèle pour la réponse de login
   static Future<Map<String, dynamic>> login(String email, String password) async {
     try {
+      
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
         headers: {
           'Content-Type': 'application/json',
         },
+
         body: jsonEncode({
           'email': email,
           'motDePasse': password,
         }),
-      );
+      ); 
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(response.body);
